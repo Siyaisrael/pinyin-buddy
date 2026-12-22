@@ -1,8 +1,16 @@
+<!--
+  ╔══════════════════════════════════════════════╗
+  ║  Pinyin Mandarin Practice Buddy              ║
+  ║  Created by Siyaisrael • v1.1 • 2026         ║
+  ║  https://github.com/siyaisrael/pinyin-buddy  ║
+  ╚══════════════════════════════════════════════╝
+-->
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="author" content="Siyaisrael" />
   <title>Pinyin Mandarin Practice Buddy v1.1</title>
   <style>
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
@@ -213,6 +221,64 @@
       cursor: pointer;
     }
     button.send-btn:hover { background: #0f766e; }
+    .creator-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 6px 14px;
+      background: #0f172a;
+      border-top: 1px solid #334155;
+      font-size: 0.72rem;
+      color: #94a3b8;
+      flex-shrink: 0;
+      gap: 8px;
+    }
+    .sig-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: #cbd5e1;
+      text-decoration: none;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+    }
+    .sig-link:hover { color: #5eead4; }
+    .sig-monogram {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 20px;
+      height: 20px;
+      border-radius: 6px;
+      background: #0d9488;
+      color: #fff;
+      font-size: 0.62rem;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+    }
+    .sig-credit-btn {
+      background: transparent;
+      border: 1px solid #334155;
+      color: #94a3b8;
+      border-radius: 999px;
+      padding: 2px 8px;
+      font-size: 0.69rem;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .sig-credit-btn:hover {
+      border-color: #14b8a6;
+      color: #5eead4;
+    }
+    .creator-card {
+      border: 1px solid #14b8a6;
+      background: #0f172a;
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-top: 2px;
+    }
+    .creator-card a { color: #5eead4; text-decoration: none; font-weight: 600; }
+    .creator-card a:hover { text-decoration: underline; }
   </style>
 </head>
 <body>
@@ -232,7 +298,7 @@
       <div class="msg bot">
         <b>Nǐ hǎo!</b> <button type="button" class="speak-btn" data-tts="你好" aria-label="Speak Ni hao">🔊 Speak</button><br>
         Welcome to <b>v1.1</b> — tap <b>🔊</b> next to any phrase, tone, sound, or quiz prompt to hear Mandarin read aloud (and toggle <b>1× / 0.7×</b> in the top bar for slow practice).<br><br>
-        Try a pill below or type <code>agree</code>, <code>water</code>, <code>zh</code>, <code>myself</code>, <code>quiz food</code>, or <code>help</code>.
+        Try a pill below or type <code>agree</code>, <code>water</code>, <code>zh</code>, <code>myself</code>, <code>love</code>, <code>sex</code>, <code>quiz food</code>, or <code>help</code>.
       </div>
     </div>
 
@@ -248,10 +314,12 @@
       <button onclick="sendQuick('keywords')">Keywords</button>
       <button onclick="sendQuick('convo')">Conversation</button>
       <button onclick="sendQuick('questions')">Questions</button>
-      <button onclick="sendQuick('food')">Food & Shop</button>
-      <button onclick="sendQuick('time')">Time & Days</button>
+      <button onclick="sendQuick('food')">Food &amp; Shop</button>
+      <button onclick="sendQuick('time')">Time &amp; Days</button>
       <button onclick="sendQuick('work')">Work</button>
       <button onclick="sendQuick('numbers')">Numbers</button>
+      <button onclick="sendQuick('love')">Love</button>
+      <button onclick="sendQuick('sex')">Sex &amp; Intimacy</button>
       <button onclick="sendQuick('quiz')">Quiz</button>
       <button onclick="sendQuick('quiz pinyin')">Reverse Quiz</button>
       <button onclick="sendQuick('score')">Score</button>
@@ -261,9 +329,46 @@
       <input type="text" id="user-input" placeholder="Search English/Pinyin, a sound (zh, q, ü), or 'quiz'..." onkeydown="if(event.key==='Enter') sendMessage()" />
       <button class="send-btn" onclick="sendMessage()">Send</button>
     </div>
+
+    <footer class="creator-bar">
+      <a class="sig-link" href="https://github.com/siyaisrael/pinyin-buddy" target="_blank" rel="noopener noreferrer" title="View source on GitHub">
+        <span class="sig-monogram" aria-hidden="true">SI</span>
+        <svg width="26" height="11" viewBox="0 0 36 14" fill="none" aria-hidden="true">
+          <path d="M2 4H8M11 10L17 4M20 5L23 11L26 5M29 4L34 10" stroke="#5eead4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span>Built by Siyaisrael</span>
+      </a>
+      <button type="button" class="sig-credit-btn" onclick="sendQuick('creator')">v1.1 • © 2026</button>
+    </footer>
   </div>
 
   <script>
+    // =========================================================================
+    // 0. CREATOR SIGNATURE (edit once to customize everywhere inside JS)
+    // =========================================================================
+    const creator = {
+      name: "Siyaisrael",
+      initials: "SI",
+      version: "v1.1",
+      year: "2026",
+      tagline: "Spoken-first Mandarin practice — no Hanzi required.",
+      repoUrl: "https://github.com/siyaisrael/pinyin-buddy",
+      liveUrl: "https://siyaisrael.github.io/pinyin-buddy/"
+    };
+
+    function buildCreatorCard() {
+      return `
+        <div class="creator-card">
+          <h4><span>${escapeHtml(creator.initials)} • Created by ${escapeHtml(creator.name)}</span></h4>
+          <b>Pinyin Mandarin Practice Buddy</b> (${escapeHtml(creator.version)} • © ${escapeHtml(creator.year)})<br>
+          <small>${escapeHtml(creator.tagline)}</small><br><br>
+          🔗 Live App: <a href="${escapeHtml(creator.liveUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(creator.liveUrl.replace("https://", ""))}</a><br>
+          💻 Source: <a href="${escapeHtml(creator.repoUrl)}" target="_blank" rel="noopener noreferrer">github.com/siyaisrael/pinyin-buddy</a><br><br>
+          <b>Xièxie nǐ! Jiāyóu!</b> ${speakBtn("谢谢你！加油！", "Creator sign-off")}
+        </div>
+      `;
+    }
+
     // =========================================================================
     // 1. EDIT "ABOUT MYSELF" HERE — updates all self-intro phrases automatically
     //    (Keep placeholders if your GitHub repo is public!)
@@ -289,7 +394,7 @@
     };
 
     // =========================================================================
-    // 2. COMPLETE PHRASE & KEYWORD BANK (9 categories, 98 entries)
+    // 2. COMPLETE PHRASE & KEYWORD BANK (11 categories, 146 entries)
     //    Note: "tts" is ONLY sent silently to the browser audio engine —
     //    no Hanzi is ever rendered on screen.
     // =========================================================================
@@ -302,7 +407,9 @@
       food: "Food, Drink & Shopping",
       time: "Time & Days",
       work: "Work & Business",
-      numbers: "Numbers (0–10,000)"
+      numbers: "Numbers (0–10,000)",
+      love: "Love & Romance",
+      sex: "Sex & Intimacy (Explicit / 18+)"
     };
 
     const nameTts = myProfile.name.startsWith("[") ? "我叫" : `我叫${myProfile.name}`;
@@ -423,7 +530,59 @@
       { cat: "numbers", keywords: ["zero", "0", "ling"], pinyin: "líng", tts: "零", meaning: "0 (Zero)", tip: "Also used inside phone/room numbers." },
       { cat: "numbers", keywords: ["one", "two", "three", "four", "five", "1", "2", "3", "4", "5", "yi", "er", "san", "si", "wu"], pinyin: "yī (1), èr/liǎng (2), sān (3), sì (4), wǔ (5)", tts: "一，二，三，四，五", meaning: "Numbers 1–5", tip: "Use 'liǎng' when counting quantity ('liǎng ge rén' = 2 people), 'èr' for digits/order." },
       { cat: "numbers", keywords: ["six", "seven", "eight", "nine", "ten", "6", "7", "8", "9", "10", "liu", "qi", "ba", "jiu", "shi"], pinyin: "liù (6), qī (7), bā (8), jiǔ (9), shí (10)", tts: "六，七，八，九，十", meaning: "Numbers 6–10", tip: "Tone mark on 'liù' goes on 'u' (last vowel in 'iu')." },
-      { cat: "numbers", keywords: ["11", "20", "100", "1000", "10000", "hundred", "thousand", "yibai", "yiqian", "yiwan"], pinyin: "shíyī (11), èrshí (20), yìbǎi (100), yìqiān (1,000), yíwàn (10,000)", tts: "十一，二十，一百，一千，一万", meaning: "Tens, Hundreds & Larger", tip: "11–99 are pure math! Notice 'yī' changes tone in 'yìbǎi', 'yìqiān', and 'yíwàn'." }
+      { cat: "numbers", keywords: ["11", "20", "100", "1000", "10000", "hundred", "thousand", "yibai", "yiqian", "yiwan"], pinyin: "shíyī (11), èrshí (20), yìbǎi (100), yìqiān (1,000), yíwàn (10,000)", tts: "十一，二十，一百，一千，一万", meaning: "Tens, Hundreds & Larger", tip: "11–99 are pure math! Notice 'yī' changes tone in 'yìbǎi', 'yìqiān', and 'yíwàn'." },
+
+      // --- LOVE & ROMANCE ---
+      { cat: "love", keywords: ["love", "i love you", "wo ai ni"], pinyin: "Wǒ ài nǐ", tts: "我爱你", meaning: "I love you", tip: "Deep and weighty in Mandarin—usually saved for serious feelings." },
+      { cat: "love", keywords: ["like you", "crush", "i like you", "wo xihuan ni"], pinyin: "Wǒ xǐhuan nǐ", tts: "我喜欢你", meaning: "I like you (romantically / crush)", tip: "Far more common than 'Wǒ ài nǐ' early in dating or flirting." },
+      { cat: "love", keywords: ["miss you", "thinking of you", "wo xiang ni", "hen xiang ni"], pinyin: "Wǒ hěn xiǎng nǐ", tts: "我很想你", meaning: "I miss you so much", tip: "'Xiǎng' means both 'miss' and 'want/crave'." },
+      { cat: "love", keywords: ["baby", "babe", "honey", "darling", "baobei", "qin ai de"], pinyin: "Bǎobèi / Qīn'ài de", tts: "宝贝，亲爱的", meaning: "Babe / Baby / Darling / Honey", tip: "Apostrophe in 'Qīn'ài de' separates 'qīn' and 'ài'." },
+      { cat: "love", keywords: ["sexy", "you are sexy", "hot", "xinggan"], pinyin: "Nǐ hěn xìnggǎn", tts: "你很性感", meaning: "You are very sexy", tip: "Literally: 'xìng' (sex/nature) + 'gǎn' (feeling)." },
+      { cat: "love", keywords: ["gorgeous", "beautiful", "pretty", "handsome", "piaoliang", "shuai"], pinyin: "Nǐ zhēn piàoliang / shuài", tts: "你真漂亮，你真帅", meaning: "You're gorgeous (f) / handsome (m)", tip: "'Zhēn' = truly/really; 'liang' is neutral tone." },
+      { cat: "love", keywords: ["date", "go on a date", "yuehui"], pinyin: "Wǒmen yuēhuì ba", tts: "我们约会吧", meaning: "Let's go on a date", tip: "'Ba' softens a suggestion into 'let's...'." },
+      { cat: "love", keywords: ["hold me", "hug", "hug me", "bao wo"], pinyin: "Bào wǒ / Bào yíxià", tts: "抱我，抱一下", meaning: "Hold me / Give me a hug", tip: "'Yī' flips to 2nd tone 'yí' before 4th tone 'xià'." },
+      { cat: "love", keywords: ["kiss", "kiss me", "wen wo", "qin wo"], pinyin: "Wěn wǒ / Qīn wǒ", tts: "吻我，亲我", meaning: "Kiss me (passionate / playful)", tip: "'Qīn' = light/tender kiss; 'wěn' = deep, passionate kiss." },
+      { cat: "love", keywords: ["french kiss", "tongue kiss", "make out", "shewen"], pinyin: "Shéwěn", tts: "舌吻", meaning: "French kiss / Tongue kiss", tip: "Literally: 'shé' (tongue) + 'wěn' (kiss)." },
+      { cat: "love", keywords: ["only one", "in my heart", "zhiyou ni"], pinyin: "Wǒ xīnzhōng zhǐyǒu nǐ", tts: "我心中只有你", meaning: "You're the only one in my heart", tip: "Classic romantic line ('zhǐyǒu' = only have)." },
+      { cat: "love", keywords: ["be with you", "be together", "zai yiqi"], pinyin: "Wǒ xiǎng hé nǐ zài yìqǐ", tts: "我想和你在一起", meaning: "I want to be with you", tip: "Standard phrase for becoming a couple." },
+
+      // --- SEX & INTIMACY (EXPLICIT / 18+) ---
+      { cat: "sex", keywords: ["want you", "i want you", "desire", "wo xiangyao ni"], pinyin: "Wǒ xiǎngyào nǐ", tts: "我想要你", meaning: "I want you (sexual / intense)", tip: "'Xiǎngyào' signals strong craving or physical desire." },
+      { cat: "sex", keywords: ["turn me on", "turned on", "aroused", "excited", "xingfen"], pinyin: "Nǐ ràng wǒ hěn xīngfèn", tts: "你让我很兴奋", meaning: "You turn me on / You arouse me", tip: "'Ràng' = make/let; 'xīngfèn' = aroused or excited." },
+      { cat: "sex", keywords: ["horny", "arousal", "reaction", "you fanying"], pinyin: "Wǒ yǒu fǎnyìng le", tts: "我有反应了", meaning: "I'm turned on / Physically aroused", tip: "Literally 'I'm having a reaction'—blunt, natural bedroom phrasing." },
+      { cat: "sex", keywords: ["want sex", "want to have sex", "xiang zuo ai"], pinyin: "Wǒ hǎo xiǎng zuò'ài", tts: "我好想做爱", meaning: "I really want to have sex", tip: "'Hǎo' before a verb/adj adds emphasis ('so/really')." },
+      { cat: "sex", keywords: ["sleep together", "tonight", "jinwan yiqi shui"], pinyin: "Wǒmen jīnwǎn yìqǐ shuì ba", tts: "我们今晚一起睡吧", meaning: "Let's sleep together tonight", tip: "'Jīnwǎn' = tonight; 'shuì' = sleep." },
+      { cat: "sex", keywords: ["go to bed", "get in bed", "shangchuang"], pinyin: "Wǒmen shàngchuáng ba", tts: "我们上床吧", meaning: "Let's go to bed / Have sex (blunt)", tip: "Literally 'get on the bed'—direct colloquial way to initiate sex." },
+      { cat: "sex", keywords: ["sex", "have sex", "make love", "zuo ai", "zuoai"], pinyin: "Zuò'ài", tts: "做爱", meaning: "Have sex / Make love", tip: "Literally 'make love'—the most common direct adult term. Note apostrophe in 'zuò'ài'." },
+      { cat: "sex", keywords: ["intimate", "be intimate", "fasheng guanxi"], pinyin: "Fāshēng guānxi", tts: "发生关系", meaning: "Have sex / Become intimate (polite)", tip: "Literally 'have a relationship occur'—used outside the bedroom." },
+      { cat: "sex", keywords: ["intercourse", "sexual intercourse", "xingjiao"], pinyin: "Xìngjiāo", tts: "性交", meaning: "Sexual intercourse (clinical)", tip: "Anatomical/formal term for penetrative sex." },
+      { cat: "sex", keywords: ["fuck", "screw", "bang", "cao", "gan"], pinyin: "Cào / Gàn", tts: "肏，干", meaning: "Fuck (explicit vulgar slang)", tip: "4th tones—very strong profanity. Only use in explicit consensual context or it will seriously offend." },
+      { cat: "sex", keywords: ["oral", "oral sex", "blowjob", "eat out", "koujiao"], pinyin: "Kǒujiāo", tts: "口交", meaning: "Oral sex", tip: "Direct adult term: 'kǒu' (mouth) + 'jiāo' (intercourse)." },
+      { cat: "sex", keywords: ["anal", "anal sex", "gangjiao"], pinyin: "Gāngjiāo", tts: "肛交", meaning: "Anal sex", tip: "Direct adult/clinical term: 'gāng' (anus) + 'jiāo'." },
+      { cat: "sex", keywords: ["masturbate", "masturbation", "jerk off", "touch myself", "ziwei", "shouyin"], pinyin: "Zìwèi / Shǒuyín", tts: "自慰，手淫", meaning: "Masturbate / Pleasure yourself", tip: "'Zìwèi' is modern/neutral; 'shǒuyín' is blunter/clinical." },
+      { cat: "sex", keywords: ["foreplay", "warm up", "qianxi"], pinyin: "Qiánxì", tts: "前戏", meaning: "Foreplay", tip: "Say 'Duō zuò qiánxì' for 'Do more foreplay'." },
+      { cat: "sex", keywords: ["penis", "dick", "cock", "yinjing", "jiba"], pinyin: "Yīnjīng / Jībā", tts: "阴茎，鸡巴", meaning: "Penis (clinical) / Cock, dick (slang)", tip: "'Yīnjīng' is medical; 'jībā' is explicit vulgar slang." },
+      { cat: "sex", keywords: ["vagina", "pussy", "cunt", "yindao", "bi"], pinyin: "Yīndào / Bī", tts: "阴道，屄", meaning: "Vagina (clinical) / Pussy (slang)", tip: "'Yīndào' is medical; 'bī' (1st tone) is explicit vulgar slang." },
+      { cat: "sex", keywords: ["clit", "clitoris", "yindi"], pinyin: "Yīndì", tts: "阴蒂", meaning: "Clitoris", tip: "Direct anatomical term; playful slang is 'xiǎo dòudòu' (little bean)." },
+      { cat: "sex", keywords: ["breasts", "boobs", "tits", "rufang", "naizi"], pinyin: "Rǔfáng / Nǎizi", tts: "乳房，奶子", meaning: "Breasts (clinical) / Boobs, tits (slang)", tip: "'Xiōng' (chest) is neutral/polite; 'nǎizi' is blunt slang." },
+      { cat: "sex", keywords: ["ass", "butt", "booty", "pigu"], pinyin: "Pìgu", tts: "屁股", meaning: "Butt / Ass", tip: "'Gu' is light neutral tone—used casually and sexually." },
+      { cat: "sex", keywords: ["balls", "testicles", "gaowan"], pinyin: "Gāowán", tts: "睾丸", meaning: "Testicles / Balls", tip: "Medical term; casual slang is 'dàndàn'." },
+      { cat: "sex", keywords: ["undress", "take off clothes", "strip", "naked", "tuo yifu"], pinyin: "Tuō diào yīfu", tts: "脱掉衣服", meaning: "Take off your clothes", tip: "'Tuō' = take off; 'diào' = completely off." },
+      { cat: "sex", keywords: ["touch me", "caress", "fondle", "mo wo", "fumo"], pinyin: "Mō wǒ / Fǔmō wǒ", tts: "摸我，抚摸我", meaning: "Touch me / Caress me", tip: "'Mō wǒ' is direct; 'fǔmō' is softer and slower." },
+      { cat: "sex", keywords: ["faster", "slower", "kuai yidian", "man yidian"], pinyin: "Zài kuài yìdiǎn / Màn yìdiǎn", tts: "再快一点，慢一点", meaning: "Faster / Slower", tip: "'Zài' means 'more/even'; 'yìdiǎn' softens the command." },
+      { cat: "sex", keywords: ["harder", "softer", "gentler", "yongli", "qing yidian"], pinyin: "Zài yònglì yìdiǎn / Qīng yìdiǎn", tts: "再用力一点，轻一点", meaning: "Harder / Gentler (softer)", tip: "'Yònglì' = more force/pressure; 'qīng' = light/gentle." },
+      { cat: "sex", keywords: ["feels good", "so good", "pleasure", "shufu"], pinyin: "Hěn shūfu / Tài shūfu le!", tts: "很舒服，太舒服了！", meaning: "That feels good / So good!", tip: "'Shūfu' (neutral 'fu') is the go-to word for physical pleasure." },
+      { cat: "sex", keywords: ["deep", "deeper", "shen yidian"], pinyin: "Shēn yìdiǎn", tts: "深一点", meaning: "Deeper", tip: "'Shēn' (high flat 1st tone) = deep." },
+      { cat: "sex", keywords: ["wet", "you're wet", "shi le"], pinyin: "Nǐ shī le", tts: "你湿了", meaning: "You're wet", tip: "Explicit phrase for physical arousal ('shī' = wet, 1st tone)." },
+      { cat: "sex", keywords: ["hard", "erect", "erection", "boner", "ying le"], pinyin: "Yìng le", tts: "硬了", meaning: "Hard / Erect", tip: "'Yìng' (4th tone) = hard—blunt term for an erection." },
+      { cat: "sex", keywords: ["orgasm", "climax", "cum", "about to cum", "gaochao", "kuai dao le"], pinyin: "Wǒ kuài yào gāocháo le / Wǒ kuài dào le", tts: "我快要高潮了，我快到了", meaning: "I'm about to orgasm / I'm about to come", tip: "'Gāocháo' literally means 'high tide / climax'; 'kuài dào le' = 'almost there'." },
+      { cat: "sex", keywords: ["ejaculate", "cum inside", "cum outside", "creampie", "pull out", "shejing"], pinyin: "Shèjīng / Shè zài lǐmiàn / wàimiàn", tts: "射精，射在里面，射在外面", meaning: "Ejaculate / Cum inside / Cum outside", tip: "'Shè' (4th tone) = shoot/ejaculate; 'lǐmiàn' = inside; 'wàimiàn' = outside." },
+      { cat: "sex", keywords: ["condom", "protection", "safe sex", "biyuntao", "dai tao"], pinyin: "Dài bìyùntào / Dài tào", tts: "戴避孕套，戴套", meaning: "Put on a condom / Wear protection", tip: "'Dài tào' is the natural short phrase people actually say in the moment." },
+      { cat: "sex", keywords: ["lube", "lubricant", "runhuaji"], pinyin: "Yòng rùnhuájì", tts: "用润滑剂", meaning: "Use lube / lubricant", tip: "Also commonly called 'rùnhuáyè' (lubricating liquid)." },
+      { cat: "sex", keywords: ["consent", "is this okay", "do you like this", "zheyang keyi ma"], pinyin: "Zhèyàng kěyǐ ma?", tts: "这样可以吗？", meaning: "Is this okay? / Do you like this?", tip: "Quick, clear check-in at any point." },
+      { cat: "sex", keywords: ["stop", "don't", "ting", "bu yao"], pinyin: "Tíng / Bú yào", tts: "停，不要", meaning: "Stop / Don't", tip: "'Bù' flips to 2nd tone 'bú' before 4th tone 'yào'." },
+      { cat: "sex", keywords: ["hurt", "hurts", "pain", "teng"], pinyin: "Téng / Nòng téng wǒ le", tts: "疼，弄疼我了", meaning: "It hurts / You're hurting me", tip: "'Téng' (2nd tone) = pain/soreness." },
+      { cat: "sex", keywords: ["did you cum", "did you finish", "ni dao le ma"], pinyin: "Nǐ dào le ma?", tts: "你到了吗？", meaning: "Did you finish / orgasm?", tip: "Casual check-in; literally 'Did you arrive?'." }
     ];
 
     // =========================================================================
@@ -814,6 +973,11 @@
         return `${verdict}<br><small>💡 ${q.tip}</small><br><br>Score: <b>${quizScore}/${quizTotal}</b> • Type <code>${nextCmd}</code> for another!`;
       }
 
+      // 1b. Creator signature card
+      if (["creator", "author", "credits", "signature", "who made this", "made by", "about app"].includes(norm)) {
+        return buildCreatorCard();
+      }
+
       // 2. Score & Help
       if (norm === "score") {
         const pct = quizTotal ? Math.round((quizScore / quizTotal) * 100) : 0;
@@ -824,8 +988,9 @@
           <h4>Commands You Can Type</h4>
           • <b>Audio:</b> Tap <b>🔊</b> next to any phrase or sound • use <b>1× / 0.7×</b> in the header for slow speed<br>
           • <b>Pinyin Basics:</b> <code>pinyin</code>, <code>tones</code>, <code>initials</code>, <code>finals</code>, <code>rules</code>, <code>pairs</code>, or any sound (<code>zh</code>, <code>q</code>, <code>ü</code>, <code>ian</code>)<br>
-          • <b>Categories:</b> <code>myself</code>, <code>greetings</code>, <code>keywords</code>, <code>convo</code>, <code>questions</code>, <code>food</code>, <code>time</code>, <code>work</code>, <code>numbers</code>, <code>list</code><br>
-          • <b>Practice:</b> <code>quiz</code>, <code>quiz food</code>, <code>quiz work</code>, <code>quiz myself</code>, <code>quiz pinyin</code> (reverse!), <code>score</code><br>
+          • <b>Categories:</b> <code>myself</code>, <code>greetings</code>, <code>keywords</code>, <code>convo</code>, <code>questions</code>, <code>food</code>, <code>time</code>, <code>work</code>, <code>numbers</code>, <code>love</code>, <code>sex</code>, <code>list</code><br>
+          • <b>Practice:</b> <code>quiz</code>, <code>quiz food</code>, <code>quiz work</code>, <code>quiz myself</code>, <code>quiz love</code>, <code>quiz sex</code>, <code>quiz pinyin</code> (reverse!), <code>score</code><br>
+          • <b>About:</b> <code>creator</code> (signature &amp; links)<br>
           • <b>Search:</b> Type any English or Pinyin word (tone marks optional!).
         `;
       }
@@ -860,6 +1025,8 @@
         const cat = Object.keys(categoryNames).find(c => req.startsWith(c) || categoryNames[c].toLowerCase().includes(req));
         if (cat) return formatCategory(cat);
       }
+      if (["romance", "dating", "romantic", "crush"].includes(norm)) return formatCategory("love");
+      if (["intimacy", "intimate", "adult", "bedroom", "nsfw", "18+", "explicit"].includes(norm)) return formatCategory("sex");
       if (categoryNames[norm]) return formatCategory(norm);
 
       // 6. Individual Pinyin sound lookup ("pronounce x", "sound q", or typing "zh", "ü", "ian", "q")
@@ -894,8 +1061,15 @@
       }
 
       // 8. Fallback
-      return `I don't have "<b>${escapeHtml(userInput)}</b>" yet! Try typing <code>pinyin</code>, <code>myself</code>, <code>rules</code>, <code>food</code>, <code>work</code>, <code>quiz</code>, or <code>help</code>.`;
+      return `I don't have "<b>${escapeHtml(userInput)}</b>" yet! Try typing <code>pinyin</code>, <code>myself</code>, <code>love</code>, <code>sex</code>, <code>rules</code>, <code>food</code>, <code>work</code>, <code>quiz</code>, <code>creator</code>, or <code>help</code>.`;
     }
+
+    // Console signature for curious developers
+    console.log(
+      `%c ${creator.initials} %c Pinyin Mandarin Practice Buddy ${creator.version} • Built by ${creator.name} `,
+      "background:#0d9488;color:#fff;font-weight:700;padding:3px 6px;border-radius:4px 0 0 4px;",
+      "background:#0f172a;color:#5eead4;padding:3px 8px;border-radius:0 4px 4px 0;"
+    );
   </script>
 </body>
 </html>
