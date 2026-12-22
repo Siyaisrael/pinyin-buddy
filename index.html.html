@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pinyin Mandarin Practice Buddy v2</title>
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      background: #0f172a;
+      color: #f8fafc;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      margin: 0;
+      padding: 12px;
+    }
+    .chat-container {
+      width: 100%;
+      max-width: 580px;
+      background: #1e293b;
+      border-radius: 16px;
+      box-shadow: 0 14px 38px rgba(0, 0, 0, 0.45);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      height: min(720px, 95vh);
+    }
+    .chat-header {
+      background: #0d9488;
+      padding: 14px 18px;
+      font-weight: 700;
+      font-size: 1.05rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .chat-header span {
+      font-size: 0.78rem;
+      font-weight: 500;
+      background: rgba(15, 23, 42, 0.22);
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+    .chat-box {
+      flex: 1;
+      padding: 16px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .msg {
+      max-width: 90%;
+      padding: 11px 14px;
+      border-radius: 12px;
+      line-height: 1.5;
+      font-size: 0.92rem;
+    }
+    .msg.bot {
+      background: #334155;
+      align-self: flex-start;
+      border-bottom-left-radius: 2px;
+    }
+    .msg.user {
+      background: #0d9488;
+      align-self: flex-end;
+      border-bottom-right-radius: 2px;
+    }
+    .msg h4 {
+      margin: 8px 0 4px;
+      color: #5eead4;
+      font-size: 0.9rem;
+    }
+    .msg h4:first-child { margin-top: 0; }
+    .msg small { color: #cbd5e1; display: inline-block; margin-top: 2px; }
+    .msg code {
+      background: #0f172a;
+      color: #5eead4;
+      padding: 1px 5px;
+      border-radius: 4px;
+      font-size: 0.85em;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+      gap: 6px;
+      margin: 6px 0;
+    }
+    .chip {
+      background: #1e293b;
+      border: 1px solid #475569;
+      border-radius: 8px;
+      padding: 5px 8px;
+      font-size: 0.82rem;
+      line-height: 1.3;
+    }
+    .chip b { color: #5eead4; }
+    .quick-btns {
+      display: flex;
+      gap: 6px;
+      padding: 8px 14px 4px;
+      overflow-x: auto;
+      scrollbar-width: thin;
+      border-top: 1px solid #334155;
+    }
+    .quick-btns button {
+      background: #334155;
+      color: #e2e8f0;
+      border: 1px solid #475569;
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-size: 0.78rem;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .quick-btns button:hover { background: #0d9488; border-color: #0d9488; color: #fff; }
+    .input-area {
+      display: flex;
+      padding: 10px 14px 12px;
+      gap: 8px;
+      background: #1e293b;
+    }
+    input[type="text"] {
+      flex: 1;
+      padding: 10px 13px;
+      border-radius: 8px;
+      border: 1px solid #475569;
+      background: #0f172a;
+      color: #fff;
+      font-size: 0.93rem;
+      outline: none;
+    }
+    input[type="text"]:focus { border-color: #14b8a6; }
+    button.send-btn {
+      background: #0d9488;
+      color: #fff;
+      border: none;
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button.send-btn:hover { background: #0f766e; }
+  </style>
+</head>
+<body>
+
+  <div class="chat-container">
+    <div class="chat-header">
+      Pinyin Practice Buddy
+      <span>v2 • Full Pinyin • No Hanzi</span>
+    </div>
+
+    <div class="chat-box" id="chat-box">
+      <div class="msg bot">
+        <b>Nǐ hǎo!</b> Welcome to v2 — now packed with <b>all Pinyin basics</b>, <b>90+ keywords & phrases</b>, and a customizable <b>About Myself</b> intro.<br><br>
+        Tap a pill below or type a word like <code>agree</code>, <code>water</code>, <code>audit</code>, <code>zh</code>, <code>myself</code>, <code>quiz food</code>, or <code>help</code>.
+      </div>
+    </div>
+
+    <div class="quick-btns">
+      <button onclick="sendQuick('pinyin')">All Pinyin</button>
+      <button onclick="sendQuick('tones')">Tones</button>
+      <button onclick="sendQuick('initials')">23 Initials</button>
+      <button onclick="sendQuick('finals')">36 Finals</button>
+      <button onclick="sendQuick('rules')">Rules</button>
+      <button onclick="sendQuick('pairs')">Tricky Sounds</button>
+      <button onclick="sendQuick('myself')">About Myself</button>
+      <button onclick="sendQuick('greetings')">Greetings</button>
+      <button onclick="sendQuick('keywords')">Keywords</button>
+      <button onclick="sendQuick('convo')">Conversation</button>
+      <button onclick="sendQuick('questions')">Questions</button>
+      <button onclick="sendQuick('food')">Food & Shop</button>
+      <button onclick="sendQuick('time')">Time & Days</button>
+      <button onclick="sendQuick('work')">Work</button>
+      <button onclick="sendQuick('numbers')">Numbers</button>
+      <button onclick="sendQuick('quiz')">Quiz</button>
+      <button onclick="sendQuick('quiz pinyin')">Reverse Quiz</button>
+      <button onclick="sendQuick('score')">Score</button>
+    </div>
+
+    <div class="input-area">
+      <input type="text" id="user-input" placeholder="Search English/Pinyin, a sound (zh, q, ü), or 'quiz'..." onkeydown="if(event.key==='Enter') sendMessage()" />
+      <button class="send-btn" onclick="sendMessage()">Send</button>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. EDIT "ABOUT MYSELF" HERE — updates all self-intro phrases automatically
+    // =========================================================================
+    const myProfile = {
+      name: "[Your Name]",
+      country: "South Africa",
+      countryPinyin: "Nánfēi",
+      city: "[Your City]",
+      job: "consultant",
+      jobPinyin: "gùwèn",
+      field: "food safety",
+      fieldPinyin: "shípǐn ānquán",
+      language: "English",
+      languagePinyin: "Yīngyǔ",
+      hobby: "coffee and tea",
+      hobbyPinyin: "kāfēi hé chá"
+    };
+
+    // =========================================================================
+    // 2. COMPLETE PHRASE & KEYWORD BANK (9 categories, 90+ entries)
+    // =========================================================================
+    const categoryNames = {
+      greetings: "Greetings & Courtesies",
+      myself: "About Myself",
+      keywords: "Core Keywords & Pronouns",
+      convo: "Everyday Conversation",
+      questions: "Question Words",
+      food: "Food, Drink & Shopping",
+      time: "Time & Days",
+      work: "Work & Business",
+      numbers: "Numbers (0–10,000)"
+    };
+
+    const phrases = [
+      // --- GREETINGS & COURTESIES ---
+      { cat: "greetings", keywords: ["hello", "hi", "hey", "ni hao"], pinyin: "Nǐ hǎo", meaning: "Hello", tip: "Spoken 'ní hǎo' (3rd + 3rd tone becomes 2nd + 3rd)." },
+      { cat: "greetings", keywords: ["polite hello", "formal hello", "sir", "ma'am", "nin hao"], pinyin: "Nín hǎo", meaning: "Hello (polite/formal)", tip: "Use with elders, clients, or new business contacts." },
+      { cat: "greetings", keywords: ["how are you", "ni hao ma"], pinyin: "Nǐ hǎo ma?", meaning: "How are you?", tip: "'Ma' is a neutral tone—keep it light and quick." },
+      { cat: "greetings", keywords: ["i'm good", "very well", "well", "fine", "wo hen hao"], pinyin: "Wǒ hěn hǎo", meaning: "I'm doing very well", tip: "Standard reply to 'Nǐ hǎo ma?' ('hěn' acts as a soft connector)." },
+      { cat: "greetings", keywords: ["so-so", "pretty good", "not bad", "hai keyi"], pinyin: "Hái kěyǐ", meaning: "Pretty good / Not bad", tip: "Handy casual reply when things are going fine." },
+      { cat: "greetings", keywords: ["good morning", "morning", "zaoshang hao", "zao"], pinyin: "Zǎoshang hǎo", meaning: "Good morning", tip: "Short casual version with friends or colleagues: 'Zǎo!'" },
+      { cat: "greetings", keywords: ["good afternoon", "afternoon", "xiawu hao"], pinyin: "Xiàwǔ hǎo", meaning: "Good afternoon", tip: "Both 'xià' (4th) and 'wǔ' (3rd) are clear drops/dips." },
+      { cat: "greetings", keywords: ["good evening", "evening", "wanshang hao"], pinyin: "Wǎnshang hǎo", meaning: "Good evening", tip: "'Shang' is light/neutral here." },
+      { cat: "greetings", keywords: ["good night", "night", "sleep well", "wan an", "wan'an"], pinyin: "Wǎn'ān", meaning: "Good night", tip: "Uses an apostrophe (') to separate 'wǎn' and 'ān'." },
+      { cat: "greetings", keywords: ["thank you", "thanks", "xie xie", "xiexie"], pinyin: "Xièxie", meaning: "Thank you", tip: "Roughly 'shieh-shieh'—first drops sharply, second is neutral." },
+      { cat: "greetings", keywords: ["you're welcome", "welcome", "bu keqi", "my pleasure"], pinyin: "Bù kèqi", meaning: "You're welcome", tip: "Tone change: 'bù' is spoken 2nd tone ('bú kèqi') before 4th tone 'kè'." },
+      { cat: "greetings", keywords: ["sorry", "apologize", "excuse me", "duibuqi"], pinyin: "Duìbuqǐ", meaning: "I'm sorry / Excuse me", tip: "'Bu' is light/neutral in the middle." },
+      { cat: "greetings", keywords: ["no problem", "it's okay", "never mind", "mei guanxi"], pinyin: "Méi guānxi", meaning: "No problem / It's okay", tip: "The classic reply to 'Duìbuqǐ'." },
+      { cat: "greetings", keywords: ["may i ask", "excuse me", "qingwen"], pinyin: "Qǐngwèn...", meaning: "Excuse me, may I ask...?", tip: "Polite opener before asking a stranger or client a question." },
+      { cat: "greetings", keywords: ["bye", "goodbye", "zai jian", "zaijian"], pinyin: "Zài jiàn", meaning: "Goodbye", tip: "Literally 'see again'—both are sharp 4th tones." },
+      { cat: "greetings", keywords: ["see you tomorrow", "mingtian jian"], pinyin: "Míngtiān jiàn", meaning: "See you tomorrow", tip: "Swap 'míngtiān' for any day, e.g., 'Xīngqīyī jiàn' (See you Monday)." },
+      { cat: "greetings", keywords: ["take care", "safe travels", "man zou"], pinyin: "Màn zǒu", meaning: "Take care / Safe travels", tip: "Literally 'walk slowly'—warm send-off when someone leaves." },
+
+      // --- ABOUT MYSELF ---
+      { cat: "myself", keywords: ["your name", "what is your name", "name", "ni jiao shenme mingzi"], pinyin: "Nǐ jiào shénme míngzi?", meaning: "What is your name?", tip: "'Zi' at the end is neutral tone. Roughly: nee jow shuh-muh ming-dzuh." },
+      { cat: "myself", keywords: ["my name", "i am called", "wo jiao"], pinyin: `Wǒ jiào ${myProfile.name}`, meaning: `My name is ${myProfile.name}`, tip: "Edit 'myProfile.name' at the top of this file to personalize it!" },
+      { cat: "myself", keywords: ["nice to meet you", "pleased to meet you", "hen gaoxing renshi ni"], pinyin: "Hěn gāoxìng rènshi nǐ", meaning: "Nice to meet you", tip: "Word-by-word: very happy (to) know you." },
+      { cat: "myself", keywords: ["where are you from", "nationality", "country", "ni shi naguo ren"], pinyin: "Nǐ shì nǎguó rén?", meaning: "What country are you from?", tip: "Literally: you are which-country person?" },
+      { cat: "myself", keywords: ["from south africa", "south africa", "south african", "nanfei", "wo laizi"], pinyin: `Wǒ láizì ${myProfile.countryPinyin}`, meaning: `I am from ${myProfile.country}`, tip: `You can also say: Wǒ shì ${myProfile.countryPinyin} rén (I am ${myProfile.country}n).` },
+      { cat: "myself", keywords: ["live", "i live in", "city", "wo zhu zai"], pinyin: `Wǒ zhù zài ${myProfile.city}`, meaning: `I live in ${myProfile.city}`, tip: "Say 'Wǒ zhù zài Nánfēi' for 'I live in South Africa'." },
+      { cat: "myself", keywords: ["what do you do", "your job", "occupation", "ni zuo shenme gongzuo"], pinyin: "Nǐ zuò shénme gōngzuò?", meaning: "What work do you do?", tip: "'Gōngzuò' (1st + 4th) means work or job." },
+      { cat: "myself", keywords: ["my job", "consultant", "guwen", "wo shi guwen"], pinyin: `Wǒ shì ${myProfile.jobPinyin}`, meaning: `I am a ${myProfile.job}`, tip: "Swap with 'jīnglǐ' (manager) or 'lǎobǎn' (business owner)." },
+      { cat: "myself", keywords: ["food safety", "work in", "shipin anquan"], pinyin: `Wǒ zuò ${myProfile.fieldPinyin}`, meaning: `I work in ${myProfile.field}`, tip: "'Shípǐn' = food products; 'ānquán' = safety." },
+      { cat: "myself", keywords: ["speak english", "english", "yingyu", "wo shuo yingyu"], pinyin: `Wǒ shuō ${myProfile.languagePinyin}`, meaning: `I speak ${myProfile.language}`, tip: "Ask others: 'Nǐ shuō Yīngyǔ ma?' (Do you speak English?)." },
+      { cat: "myself", keywords: ["learning chinese", "learn mandarin", "studying", "zhongwen", "wo zai xuexi"], pinyin: "Wǒ zài xuéxí Zhōngwén", meaning: "I am learning Chinese/Mandarin", tip: "'Zài' before a verb marks an ongoing action (am ...-ing)." },
+      { cat: "myself", keywords: ["a little chinese", "speak a little", "yidianr"], pinyin: "Wǒ huì shuō yìdiǎnr Zhōngwén", meaning: "I can speak a little Chinese", tip: "'Yī' changes to 4th tone 'yì' before 3rd tone 'diǎn'. Huge ice-breaker!" },
+      { cat: "myself", keywords: ["how old", "age", "duo da", "sui"], pinyin: "Nǐ jīnnián duō dà?", meaning: "How old are you?", tip: "Reply: 'Wǒ jīnnián [age] suì.' (Polite for seniors: 'Nín duō dà niánjì?')." },
+      { cat: "myself", keywords: ["i like", "hobby", "favorite", "wo xihuan"], pinyin: `Wǒ xǐhuan ${myProfile.hobbyPinyin}`, meaning: `I like ${myProfile.hobby}`, tip: "Use 'Wǒ xǐhuan...' with any noun or activity (e.g., 'lǚxíng' = travel, 'yīnyuè' = music)." },
+
+      // --- CORE KEYWORDS & PRONOUNS ---
+      { cat: "keywords", keywords: ["i", "me", "wo"], pinyin: "Wǒ", meaning: "I / me", tip: "Add '-men' for plural: 'wǒmen' (we / us)." },
+      { cat: "keywords", keywords: ["you", "ni", "nin"], pinyin: "Nǐ / Nín", meaning: "You (casual / polite)", tip: "Add '-men' for 'nǐmen' (you all)." },
+      { cat: "keywords", keywords: ["he", "she", "it", "ta", "they", "them"], pinyin: "Tā / Tāmen", meaning: "He, she, it / They, them", tip: "All pronounced identically as high flat 1st tone 'tā'!" },
+      { cat: "keywords", keywords: ["we", "us", "women"], pinyin: "Wǒmen", meaning: "We / us", tip: "'Men' is a light neutral tone for plural people." },
+      { cat: "keywords", keywords: ["this", "that", "zhe", "na", "zhege", "nage"], pinyin: "Zhège / Nàge", meaning: "This one / That one", tip: "Great for pointing at menus, items, or slides." },
+      { cat: "keywords", keywords: ["yes", "is", "am", "are", "shi"], pinyin: "Shì", meaning: "Yes / am / is / are", tip: "Empty 'i' sound—hold the 'sh' buzz softly instead of 'shee'." },
+      { cat: "keywords", keywords: ["no", "not", "bu", "bu shi"], pinyin: "Bù / Bú shì", meaning: "No, not / Is not", tip: "'Bù' flips to 2nd tone 'bú' before any 4th tone word like 'shì'." },
+      { cat: "keywords", keywords: ["have", "there is", "you", "don't have", "meiyou"], pinyin: "Yǒu / Méiyǒu", meaning: "Have / Don't have", tip: "Always negate 'yǒu' with 'méi'—NEVER 'bù yǒu'!" },
+      { cat: "keywords", keywords: ["good", "okay", "bad", "hao", "bu hao"], pinyin: "Hǎo / Bù hǎo", meaning: "Good / Not good", tip: "Ask 'Hǎo ma?' (Is it good?) or 'Hǎo bù hǎo?' (Okay?)." },
+      { cat: "keywords", keywords: ["very", "too", "awesome", "hen", "tai", "tai hao le"], pinyin: "Hěn / Tài hǎo le!", meaning: "Very / Awesome!", tip: "'Tài [adj] le' means 'too ...' or 'so ...!'." },
+      { cat: "keywords", keywords: ["want", "need", "yao", "can", "may", "keyi"], pinyin: "Yào / Kěyǐ", meaning: "Want / Can, may", tip: "'Wǒ yào...' (I want...) • 'Kěyǐ ma?' (May I / Is it okay?)." },
+      { cat: "keywords", keywords: ["know", "zhidao", "renshi"], pinyin: "Zhīdào / Rènshi", meaning: "Know (a fact / a person)", tip: "'Zhīdào' for info; 'rènshi' for being acquainted with someone." },
+      { cat: "keywords", keywords: ["come", "go", "lai", "qu"], pinyin: "Lái / Qù", meaning: "Come / Go", tip: "Notice 'qù' has the silent-dot 'ü' sound!" },
+      { cat: "keywords", keywords: ["buy", "sell", "mai"], pinyin: "Mǎi / Mài", meaning: "Buy (3rd tone) / Sell (4th tone)", tip: "Classic tone example—getting the tone right flips the whole meaning!" },
+
+      // --- EVERYDAY CONVERSATION ---
+      { cat: "convo", keywords: ["agree", "i agree", "wo tongyi"], pinyin: "Wǒ tóngyì", meaning: "I agree", tip: "For disagreeing: 'Wǒ bù tóngyì'." },
+      { cat: "convo", keywords: ["disagree", "wo bu tongyi"], pinyin: "Wǒ bù tóngyì", meaning: "I disagree", tip: "Say it politely with 'Wǒ juéde...' (I think...)." },
+      { cat: "convo", keywords: ["understand", "got it", "i see", "mingbai"], pinyin: "Wǒ míngbai le", meaning: "I understand / Got it", tip: "'Le' marks a completed change of state." },
+      { cat: "convo", keywords: ["don't understand", "confused", "bu dong"], pinyin: "Wǒ bù dǒng", meaning: "I don't understand", tip: "Lifesaver phrase when learning spoken Mandarin." },
+      { cat: "convo", keywords: ["slower", "speak slower", "man yidian"], pinyin: "Qǐng màn yìdiǎn shuō", meaning: "Please speak a little slower", tip: "'Màn' = slow; 'shuō' = speak." },
+      { cat: "convo", keywords: ["repeat", "say again", "again", "zai shuo yibian"], pinyin: "Qǐng zài shuō yíbiàn", meaning: "Please say that again", tip: "'Yī' changes to 2nd tone 'yí' before 4th tone 'biàn'." },
+      { cat: "convo", keywords: ["how do you say", "in chinese", "zenme shuo"], pinyin: "Zhège yòng Zhōngwén zěnme shuō?", meaning: "How do you say this in Chinese?", tip: "Point at anything and ask this!" },
+      { cat: "convo", keywords: ["what does it mean", "meaning", "shenme yisi"], pinyin: "Shénme yìsi?", meaning: "What does it mean?", tip: "'Yìsi' = meaning/sense ('si' is neutral)." },
+      { cat: "convo", keywords: ["do you speak english", "ni shuo yingyu ma"], pinyin: "Nǐ shuō Yīngyǔ ma?", meaning: "Do you speak English?", tip: "Switch 'Yīngyǔ' to check any language." },
+      { cat: "convo", keywords: ["sounds good", "alright", "ok", "hao de"], pinyin: "Hǎo de", meaning: "Okay / Sounds good", tip: "Polite confirmation in calls, chats, and emails." },
+      { cat: "convo", keywords: ["of course", "certainly", "dangran"], pinyin: "Dāngrán", meaning: "Of course / Certainly", tip: "1st tone + 2nd tone, very common in daily speech." },
+      { cat: "convo", keywords: ["maybe", "perhaps", "yexu", "keneng"], pinyin: "Yěxǔ / Kěnéng", meaning: "Maybe / Possibly", tip: "'Kěnéng' is slightly more common for probabilities." },
+      { cat: "convo", keywords: ["help", "please help", "bang wo", "bangzhu"], pinyin: "Qǐng bāng wǒ", meaning: "Please help me", tip: "Casual: 'Bāng wǒ yíxià' (Help me for a sec)." },
+
+      // --- QUESTION WORDS ---
+      { cat: "questions", keywords: ["what", "shenme"], pinyin: "Shénme?", meaning: "What?", tip: "Mandarin keeps question words in the same slot as the answer!" },
+      { cat: "questions", keywords: ["who", "shei", "shui"], pinyin: "Shéi? (also shuí)", meaning: "Who?", tip: "'Shéi' is standard in casual Beijing/spoken Mandarin." },
+      { cat: "questions", keywords: ["where", "nali", "nar"], pinyin: "Nǎlǐ? / Nǎr?", meaning: "Where?", tip: "'Nǎr' (with soft 'r') is common in northern China; 'nǎlǐ' everywhere." },
+      { cat: "questions", keywords: ["when", "what time", "shenme shihou"], pinyin: "Shénme shíhou?", meaning: "When?", tip: "Literally: what time-period?" },
+      { cat: "questions", keywords: ["why", "weishenme"], pinyin: "Wèishénme?", meaning: "Why?", tip: "Literally: for what? Answer starts with 'Yīnwèi...' (because...)." },
+      { cat: "questions", keywords: ["how", "zenme"], pinyin: "Zěnme?", meaning: "How?", tip: "E.g., 'Zěnme zǒu?' (How do I get there?)." },
+      { cat: "questions", keywords: ["how much", "how many", "duoshao", "ji"], pinyin: "Duōshao? / Jǐ?", meaning: "How much / How many?", tip: "'Duōshao' for prices/big counts; 'Jǐ' usually expects under 10." },
+      { cat: "questions", keywords: ["which", "which one", "nage"], pinyin: "Nǎge?", meaning: "Which one?", tip: "Careful! 'Nǎge' (3rd tone) = which; 'Nàge' (4th tone) = that." },
+      { cat: "questions", keywords: ["question particle", "yes or no", "ma"], pinyin: "...ma?", meaning: "Turns a sentence into Yes/No", tip: "Add 'ma' to the end: 'Nǐ máng' (You're busy) → 'Nǐ máng ma?' (Are you busy?)." },
+
+      // --- FOOD, DRINK & SHOPPING ---
+      { cat: "food", keywords: ["hungry", "i am hungry", "wo e le"], pinyin: "Wǒ è le", meaning: "I am hungry", tip: "'È' is a crisp throat-back vowel with sharp 4th tone." },
+      { cat: "food", keywords: ["thirsty", "i am thirsty", "wo ke le"], pinyin: "Wǒ kě le", meaning: "I am thirsty", tip: "'Kě' has an aspirated puff of air + low 3rd tone." },
+      { cat: "food", keywords: ["water", "warm water", "cold water", "shui"], pinyin: "Shuǐ (wēnshuǐ / bīngshuǐ)", meaning: "Water (warm / iced)", tip: "In China, warm/hot water is the default unless you ask for 'bīngshuǐ'." },
+      { cat: "food", keywords: ["tea", "coffee", "cha", "kafei"], pinyin: "Chá / Kāfēi", meaning: "Tea / Coffee", tip: "'Kāfēi' sounds right like 'coffee' with high flat tones!" },
+      { cat: "food", keywords: ["rice", "noodles", "food", "mifan", "miantiao"], pinyin: "Mǐfàn / Miàntiáo", meaning: "Rice / Noodles", tip: "Eat = 'chī'; Drink = 'hē'." },
+      { cat: "food", keywords: ["delicious", "yummy", "tasty", "hao chi"], pinyin: "Hǎo chī!", meaning: "Delicious!", tip: "For drinks, say 'Hǎo hē!' (tastes great!)." },
+      { cat: "food", keywords: ["order", "menu", "dian cai"], pinyin: "Wǒ xiǎng diǎn cài", meaning: "I'd like to order", tip: "'Càidān' = menu; 'Qǐng gěi wǒ...' = Please give me..." },
+      { cat: "food", keywords: ["give me", "please give", "qing gei wo"], pinyin: "Qǐng gěi wǒ...", meaning: "Please give me...", tip: "E.g., 'Qǐng gěi wǒ yìbēi kāfēi' (Please give me one cup of coffee)." },
+      { cat: "food", keywords: ["bill", "check", "pay", "maidan"], pinyin: "Mǎidān!", meaning: "The bill/check, please!", tip: "Literally 'buy the list'." },
+      { cat: "food", keywords: ["price", "cost", "how much is this", "duoshao qian"], pinyin: "Zhège duōshao qián?", meaning: "How much is this?", tip: "'Qián' = money (pronounced softly like 'chyen')." },
+      { cat: "food", keywords: ["expensive", "too expensive", "gui", "tai gui le"], pinyin: "Tài guì le!", meaning: "Too expensive!", tip: "Notice tone mark on 'i' in 'guì' (i/u rule: mark goes on the LAST vowel)." },
+      { cat: "food", keywords: ["cheaper", "discount", "pianyi"], pinyin: "Piányi yìdiǎn", meaning: "A little cheaper", tip: "Useful in markets—smile when you say it!" },
+
+      // --- TIME & DAYS ---
+      { cat: "time", keywords: ["today", "jintian"], pinyin: "Jīntiān", meaning: "Today", tip: "Pair with morning/evening: 'jīntiān wǎnshang' (tonight)." },
+      { cat: "time", keywords: ["tomorrow", "mingtian"], pinyin: "Míngtiān", meaning: "Tomorrow", tip: "'Tiān' means day (and sky!)." },
+      { cat: "time", keywords: ["yesterday", "zuotian"], pinyin: "Zuótiān", meaning: "Yesterday", tip: "'Zuó' rises smoothly (2nd tone)." },
+      { cat: "time", keywords: ["now", "right now", "xianzai"], pinyin: "Xiànzài", meaning: "Now", tip: "Ask time: 'Xiànzài jǐ diǎn?' (What time is it now?)." },
+      { cat: "time", keywords: ["time of day", "noon", "zhongwu"], pinyin: "Zǎoshang / Zhōngwǔ / Xiàwǔ / Wǎnshang", meaning: "Morning / Noon / Afternoon / Evening", tip: "In Mandarin, go BIG to small: Year → Month → Day → Time." },
+      { cat: "time", keywords: ["days", "week", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday", "xingqi"], pinyin: "Xīngqīyī → Xīngqīliù, Xīngqītiān", meaning: "Monday (1) → Saturday (6), Sunday", tip: "Just add 1–6 after 'Xīngqī'! Notice apostrophe in 'Xīngqī'èr' (Tuesday). Sunday = 'tiān' or 'rì'." },
+
+      // --- WORK & BUSINESS ---
+      { cat: "work", keywords: ["meeting", "kaihui"], pinyin: "Kāihuì", meaning: "Have a meeting", tip: "'Wǒmén xiànzài kāihuì' (We're having a meeting now)." },
+      { cat: "work", keywords: ["report", "baogao"], pinyin: "Bàogào", meaning: "Report", tip: "Both sharp 4th tones." },
+      { cat: "work", keywords: ["plan", "schedule", "jihua"], pinyin: "Jìhuà", meaning: "Plan", tip: "Works as noun or verb." },
+      { cat: "work", keywords: ["problem", "issue", "question", "wenti"], pinyin: "Wèntí", meaning: "Problem / Question", tip: "'Méi wèntí!' = No problem!" },
+      { cat: "work", keywords: ["audit", "review", "shenhe"], pinyin: "Shěnhé", meaning: "Audit / Review", tip: "Super useful term for QMS & compliance work." },
+      { cat: "work", keywords: ["check", "inspect", "inspection", "jiancha"], pinyin: "Jiǎnchá", meaning: "Check / Inspect", tip: "3rd tone + 2nd tone." },
+      { cat: "work", keywords: ["busy", "mang"], pinyin: "Wǒ hěn máng", meaning: "I am very busy", tip: "Quick check-in: 'Nǐ máng ma?' (Are you busy?)." },
+      { cat: "work", keywords: ["tired", "lei"], pinyin: "Wǒ hěn lèi", meaning: "I am tired", tip: "Say 'Xīnkǔ le!' to thank someone for hard work." },
+      { cat: "work", keywords: ["good luck", "keep going", "you got this", "jiayou"], pinyin: "Jiāyóu!", meaning: "Keep it up! / You've got this!", tip: "Literally 'add oil!'—used for sports, exams, and tough projects." },
+
+      // --- NUMBERS ---
+      { cat: "numbers", keywords: ["zero", "0", "ling"], pinyin: "líng", meaning: "0 (Zero)", tip: "Also used inside phone/room numbers." },
+      { cat: "numbers", keywords: ["one", "two", "three", "four", "five", "1", "2", "3", "4", "5", "yi", "er", "san", "si", "wu"], pinyin: "yī (1), èr/liǎng (2), sān (3), sì (4), wǔ (5)", meaning: "Numbers 1–5", tip: "Use 'liǎng' when counting quantity ('liǎng ge rén' = 2 people), 'èr' for digits/order." },
+      { cat: "numbers", keywords: ["six", "seven", "eight", "nine", "ten", "6", "7", "8", "9", "10", "liu", "qi", "ba", "jiu", "shi"], pinyin: "liù (6), qī (7), bā (8), jiǔ (9), shí (10)", meaning: "Numbers 6–10", tip: "Tone mark on 'liù' goes on 'u' (last vowel in 'iu')." },
+      { cat: "numbers", keywords: ["11", "20", "100", "1000", "10000", "hundred", "thousand", "yibai", "yiqian", "yiwan"], pinyin: "shíyī (11), èrshí (20), yìbǎi (100), yìqiān (1,000), yíwàn (10,000)", meaning: "Tens, Hundreds & Larger", tip: "11–99 are pure math! Notice 'yī' changes tone in 'yìbǎi', 'yìqiān', and 'yíwàn'." }
+    ];
+
+    // =========================================================================
+    // 3. INDIVIDUAL PINYIN SOUND LOOKUP (type any initial/final like "zh", "q", "ü")
+    // =========================================================================
+    const soundGuide = {
+      b: "<b>b</b> (Initial • Labial) — Like soft English 'p' in <i>spin</i> (NO big puff of air!).",
+      p: "<b>p</b> (Initial • Labial) — Like English 'p' in <i>pin</i> WITH a strong puff of air.",
+      m: "<b>m</b> (Initial • Labial) — Same as English 'm' in <i>moon</i>.",
+      f: "<b>f</b> (Initial • Labial) — Same as English 'f' in <i>fun</i>.",
+      d: "<b>d</b> (Initial • Alveolar) — Like soft English 't' in <i>stop</i> (unaspirated).",
+      t: "<b>t</b> (Initial • Alveolar) — Like English 't' in <i>top</i> WITH a strong puff of air.",
+      n: "<b>n</b> (Initial • Alveolar) — Same as English 'n' in <i>no</i>.",
+      l: "<b>l</b> (Initial • Alveolar) — Same as English 'l' in <i>love</i>.",
+      g: "<b>g</b> (Initial • Velar) — Like soft English 'k' in <i>sky</i> (unaspirated).",
+      k: "<b>k</b> (Initial • Velar) — Like English 'k' in <i>kite</i> WITH a strong puff of air.",
+      h: "<b>h</b> (Initial • Velar) — Slightly rougher than English 'h', back of throat (like Scottish <i>loch</i>).",
+      j: "<b>j</b> (Initial • Palatal) — Flat smile tongue behind lower teeth: soft 'jee' (no puff of air). Drops dots on <b>ü</b> (<i>ju</i> = jü).",
+      q: "<b>q</b> (Initial • Palatal) — Same mouth position as 'j', WITH a puff of air: soft crisp 'chee'. Drops dots on <b>ü</b> (<i>qu</i> = qü).",
+      x: "<b>x</b> (Initial • Palatal) — Same flat smile position: soft whispery 'shee'. Drops dots on <b>ü</b> (<i>xu</i> = xü).",
+      zh: "<b>zh</b> (Initial • Retroflex) — Curl tongue tip back gently: solid 'j' like <i>jam</i> (unaspirated). <i>i</i> after it is buzzy, not 'ee'.",
+      ch: "<b>ch</b> (Initial • Retroflex) — Curled tongue + strong puff of air: 'ch' like <i>church</i>.",
+      sh: "<b>sh</b> (Initial • Retroflex) — Curled tongue: deeper 'sh' like <i>shoe</i>.",
+      r: "<b>r</b> (Initial • Retroflex) — Curled tongue: gentle blend of English 'r' + 's' in <i>measure</i>.",
+      z: "<b>z</b> (Initial • Sibilant) — Tongue flat behind upper teeth: 'ds' as in <i>beds</i> (unaspirated).",
+      c: "<b>c</b> (Initial • Sibilant) — Tongue flat behind upper teeth + puff of air: 'ts' as in <i>cats</i>.",
+      s: "<b>s</b> (Initial • Sibilant) — Crisp English 's' as in <i>sun</i>.",
+      y: "<b>y</b> (Orthographic initial) — Sounds like 'y' in <i>yes</i> (silent before 'i', e.g., <i>yi</i> = 'ee').",
+      w: "<b>w</b> (Orthographic initial) — Sounds like 'w' in <i>we</i> (silent before 'u', e.g., <i>wu</i> = 'oo').",
+      a: "<b>a</b> (Simple Final) — Wide open 'ah' as in <i>father</i>.",
+      o: "<b>o</b> (Simple Final) — Rounded 'aw/oh' as in <i>more</i>.",
+      e: "<b>e</b> (Simple Final) — Unrounded back-of-throat 'uh' (halfway between <i>her</i> and <i>uh</i>).",
+      i: "<b>i</b> (Simple Final) — Usually 'ee' as in <i>see</i>; EXCEPT after <code>z/c/s/zh/ch/sh/r</code> where it holds a brief buzz (empty 'i').",
+      u: "<b>u</b> (Simple Final) — Rounded tight 'oo' as in <i>food</i>.",
+      ü: "<b>ü</b> (Simple Final) — Say 'ee' while puckering lips like whistling (like German <i>ü</i> / French <i>u</i>). Written as <code>u</code> after j, q, x, y!",
+      er: "<b>er</b> (Retroflex Final) — Like American 'are' with tongue tip curled back right away.",
+      ai: "<b>ai</b> (Compound Final) — Like English 'eye'.",
+      ei: "<b>ei</b> (Compound Final) — Like 'ay' in <i>hey</i>.",
+      ao: "<b>ao</b> (Compound Final) — Like 'ow' in <i>cow</i>.",
+      ou: "<b>ou</b> (Compound Final) — Like 'oh' in <i>go</i>.",
+      ia: "<b>ia</b> (Compound Final) — 'ee' + 'ah' = 'yah'.",
+      ie: "<b>ie</b> (Compound Final) — 'ee' + 'eh' = 'yeh'.",
+      iao: "<b>iao</b> (Compound Final) — 'yow' (like 'ee-ow').",
+      iu: "<b>iu</b> (Compound Final) — Short spelling for <b>iou</b> → sounds like 'yo' (slightly 'yoh-oo').",
+      ua: "<b>ua</b> (Compound Final) — 'wah'.",
+      uo: "<b>uo</b> (Compound Final) — 'waw / woh'.",
+      uai: "<b>uai</b> (Compound Final) — 'why'.",
+      ui: "<b>ui</b> (Compound Final) — Short spelling for <b>uei</b> → sounds like 'way'.",
+      üe: "<b>üe</b> (Compound Final) — Rounded 'ü' gliding into 'eh' ('yweh').",
+      an: "<b>an</b> (Front Nasal) — 'ahn' ending with tongue tip on roof behind teeth.",
+      en: "<b>en</b> (Front Nasal) — 'uhn' (like <i>taken</i>).",
+      in: "<b>in</b> (Front Nasal) — 'een'.",
+      un: "<b>un</b> (Front Nasal) — Short spelling for <b>uen</b> → sounds like 'wuhn'.",
+      ün: "<b>ün</b> (Front Nasal) — Rounded 'ü' + 'n' ('yoon' with puckered lips).",
+      ian: "<b>ian</b> (Front Nasal) — Sounds closer to 'yen' (NOT 'yahn'!).",
+      uan: "<b>uan</b> (Front Nasal) — 'wahn'.",
+      üan: "<b>üan</b> (Front Nasal) — 'ywen' (written <i>yuan/juan/quan/xuan</i>).",
+      ang: "<b>ang</b> (Back Nasal) — Open 'ahng' resonating in back of throat.",
+      eng: "<b>eng</b> (Back Nasal) — 'uhng'.",
+      ing: "<b>ing</b> (Back Nasal) — 'eeng' (subtle glide between i and ng).",
+      ong: "<b>ong</b> (Back Nasal) — Rounded 'ohng' / 'oong'.",
+      iang: "<b>iang</b> (Back Nasal) — 'yahng'.",
+      uang: "<b>uang</b> (Back Nasal) — 'wahng'.",
+      ueng: "<b>ueng</b> (Back Nasal) — 'wuhng' (standalone syllable spelled <i>weng</i>).",
+      iong: "<b>iong</b> (Back Nasal) — 'yoong'."
+    };
+
+    // =========================================================================
+    // 4. COMPLETE PINYIN REFERENCE CARDS
+    // =========================================================================
+    const pinyinCards = {
+      overview: () => `
+        <h4>Complete Pinyin Map (Every Building Block)</h4>
+        Every Mandarin syllable = <b>Initial</b> (optional) + <b>Final</b> + <b>Tone</b>.<br><br>
+        • <b>Tones:</b> 4 main tones + 1 neutral tone → type <code>tones</code><br>
+        • <b>23 Initials (Shēngmǔ):</b> All consonant starts → type <code>initials</code><br>
+        • <b>36 Finals (Yùnmǔ):</b> Simple, compound, nasal & <i>er</i> → type <code>finals</code><br>
+        • <b>9 Core Rules:</b> Sandhi, <i>bù/yī</i>, <i>ü</i> dots, tone placement → type <code>rules</code><br>
+        • <b>Tricky Sound Pairs:</b> Common English pitfalls → type <code>pairs</code><br>
+        <small>Tip: Type any single sound like <code>zh</code>, <code>q</code>, <code>ü</code>, <code>ian</code>, or <code>pronounce e</code> for an instant breakdown!</small>
+      `,
+      tones: () => `
+        <h4>The 4 Tones + Neutral Tone (Shēngdiào)</h4>
+        <div class="grid">
+          <div class="chip"><b>1st (ā) • 55</b><br>High & flat (steady sung note)</div>
+          <div class="chip"><b>2nd (á) • 35</b><br>Rising (like asking "Huh?")</div>
+          <div class="chip"><b>3rd (ǎ) • 214</b><br>Low dip & rise (half-dip before other tones)</div>
+          <div class="chip"><b>4th (à) • 51</b><br>Sharp drop (firm "Stop!")</div>
+          <div class="chip"><b>5th (a) • Neutral</b><br>Short, light & unstressed (<i>ma, de, ne</i>)</div>
+        </div>
+        <small>Example with <b>ma</b>: mā (mother) • má (hemp) • mǎ (horse) • mà (scold) • ma (question mark).</small>
+      `,
+      initials: () => `
+        <h4>All 23 Pinyin Initials (Shēngmǔ)</h4>
+        <b>Labials (lips):</b> <code>b</code> <code>p</code> <code>m</code> <code>f</code><br>
+        <b>Alveolars (tip on tooth ridge):</b> <code>d</code> <code>t</code> <code>n</code> <code>l</code><br>
+        <b>Velars (back of throat):</b> <code>g</code> <code>k</code> <code>h</code><br>
+        <b>Palatals (flat smile, low tip):</b> <code>j</code> <code>q</code> <code>x</code> <small>(always pair with i / ü!)</small><br>
+        <b>Retroflex (tongue curled back):</b> <code>zh</code> <code>ch</code> <code>sh</code> <code>r</code><br>
+        <b>Sibilants (flat behind teeth):</b> <code>z</code> <code>c</code> <code>s</code><br>
+        <b>Orthographic (markers):</b> <code>y</code> <code>w</code><br>
+        <small>Note: <b>b/d/g/j/zh/z</b> = NO big puff of air; <b>p/t/k/q/ch/c</b> = STRONG puff of air! Type any one (e.g. <code>q</code>) to inspect it.</small>
+      `,
+      finals: () => `
+        <h4>All 36 Pinyin Finals (Yùnmǔ)</h4>
+        <b>6 Simple:</b> <code>a</code> <code>o</code> <code>e</code> <code>i</code> <code>u</code> <code>ü</code><br>
+        <b>1 Retroflex:</b> <code>er</code><br>
+        <b>13 Compound:</b> <code>ai</code> <code>ei</code> <code>ao</code> <code>ou</code> • <code>ia</code> <code>ie</code> <code>iao</code> <code>iu</code> • <code>ua</code> <code>uo</code> <code>uai</code> <code>ui</code> • <code>üe</code><br>
+        <b>8 Front Nasal (-n):</b> <code>an</code> <code>en</code> <code>in</code> <code>un</code> <code>ün</code> <code>ian</code> <code>uan</code> <code>üan</code><br>
+        <b>8 Back Nasal (-ng):</b> <code>ang</code> <code>eng</code> <code>ing</code> <code>ong</code> <code>iang</code> <code>uang</code> <code>ueng</code> <code>iong</code><br>
+        <small>Type any final (e.g. <code>ian</code>, <code>ui</code>, <code>ü</code>, <code>ong</code>) to hear how it sounds.</small>
+      `,
+      rules: () => `
+        <h4>All 9 Essential Tone-Change & Spelling Rules</h4>
+        1. <b>3rd + 3rd → 2nd + 3rd:</b> Written <i>Nǐ hǎo</i>, spoken <i>Ní hǎo</i>.<br>
+        2. <b>Half-3rd Rule:</b> Before 1st/2nd/4th/neutral, a 3rd tone stays low without rising (<i>hěn máng</i>).<br>
+        3. <b>Bù (not):</b> Changes to <b>bú</b> before a 4th tone (<i>bú shì</i>, <i>bú yào</i>, <i>bú kèqi</i>).<br>
+        4. <b>Yī (one):</b> Changes to <b>yí</b> before 4th tone (<i>yígè, yíbiàn</i>) and <b>yì</b> before 1st/2nd/3rd (<i>yìtiān, yìbǎi</i>).<br>
+        5. <b>ü Dot-Dropping:</b> After <b>j, q, x, y</b>, drop the dots (<i>ju, qu, xu, yu, xue, yun</i>) — still pronounced rounded "ü"! Keep dots after <b>n, l</b> (<i>nǚ</i> = female, <i>lǜ</i> = green).<br>
+        6. <b>Shortened Finals:</b> <code>iu</code> = <i>iou</i> • <code>ui</code> = <i>uei</i> • <code>un</code> = <i>uen</i>.<br>
+        7. <b>Tone Mark Order:</b> Put the mark on <b>a → o → e</b> first. If <b>i + u</b> are together, mark the <b>last</b> vowel (<i>liù, guì</i>). Drop the dot over <i>i</i> (<i>ī í ǐ ì</i>).<br>
+        8. <b>Apostrophe Separator ('):</b> Prevents syllable blending before <i>a/o/e</i> (<i>Xī'ān</i> = Xi-an vs. <i>xiān</i> = first; <i>Wǎn'ān</i>).<br>
+        9. <b>Empty 'i' Rule:</b> After <code>z, c, s, zh, ch, sh, r</code>, <i>i</i> is NOT "ee"—hold the buzz (<i>sì, shì, chī</i>).
+      `,
+      pairs: () => `
+        <h4>Tricky Sound Pairs for English Speakers</h4>
+        • <b>b / p, d / t, g / k:</b> Air puff vs. no puff — hold your hand in front of your mouth!<br>
+        • <b>j/q/x</b> (flat smile, soft) vs. <b>zh/ch/sh</b> (tongue curled back) vs. <b>z/c/s</b> (behind upper teeth).<br>
+        • <b>u</b> (<i>oo</i> in food) vs. <b>ü</b> (whistle-lips <i>ee</i>).<br>
+        • <b>-n</b> (front ridge: <i>shān</i> = mountain) vs. <b>-ng</b> (back throat: <i>shāng</i> = injure).<br>
+        • <b>e</b> (back-throat <i>uh</i>) vs. <b>er</b> (curled <i>are</i>).<br>
+        • <b>ian</b> sounds like <i>yen</i> — NOT "yahn"!
+      `
+    };
+
+    // =========================================================================
+    // 5. CHAT ENGINE, SMART MATCHING & QUIZ STATE
+    // =========================================================================
+    let activeQuiz = null;
+    let quizScore = 0;
+    let quizTotal = 0;
+
+    const chatBox = document.getElementById("chat-box");
+    const input = document.getElementById("user-input");
+
+    function escapeHtml(str) {
+      return str.replace(/[&<>"']/g, ch => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[ch]));
+    }
+
+    function escapeRegex(str) {
+      return str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    }
+
+    function stripTones(str) {
+      return str
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/['’]/g, "")
+        .trim();
+    }
+
+    function addMessage(html, sender) {
+      const div = document.createElement("div");
+      div.className = `msg ${sender}`;
+      div.innerHTML = html;
+      chatBox.appendChild(div);
+      chatBox.scrollTop = chatBox.scrollHeight;
+    }
+
+    function sendQuick(text) {
+      input.value = text;
+      sendMessage();
+    }
+
+    function sendMessage() {
+      const rawText = input.value.trim();
+      if (!rawText) return;
+
+      addMessage(escapeHtml(rawText), "user");
+      input.value = "";
+
+      const reply = getBotReply(rawText);
+      setTimeout(() => addMessage(reply, "bot"), 160);
+    }
+
+    function matchesKeyword(cleanText, normText, keyword) {
+      const k = stripTones(keyword);
+      if (!k) return false;
+      if (k.length <= 3 && !k.includes(" ")) {
+        const re = new RegExp(`\\b${escapeRegex(k)}\\b`, "i");
+        return re.test(cleanText) || re.test(normText);
+      }
+      return normText.includes(k);
+    }
+
+    function formatCategory(cat) {
+      const items = phrases.filter(p => p.cat === cat);
+      return `<h4>${categoryNames[cat]} (${items.length})</h4>` +
+        items.map(p => `• <b>${p.pinyin}</b> — ${p.meaning}`).join("<br>");
+    }
+
+    function buildMyIntro() {
+      return `
+        <h4>Your "About Myself" Self-Introduction</h4>
+        <b>1.</b> <b>Nǐ hǎo! Wǒ jiào ${myProfile.name}.</b><br><small>Hello! My name is ${myProfile.name}.</small><br>
+        <b>2.</b> <b>Wǒ láizì ${myProfile.countryPinyin}.</b><br><small>I am from ${myProfile.country}.</small><br>
+        <b>3.</b> <b>Wǒ shì ${myProfile.jobPinyin}, wǒ zuò ${myProfile.fieldPinyin}.</b><br><small>I am a ${myProfile.job}, I work in ${myProfile.field}.</small><br>
+        <b>4.</b> <b>Wǒ shuō ${myProfile.languagePinyin}, wǒ zài xuéxí Zhōngwén!</b><br><small>I speak ${myProfile.language}, and I am learning Chinese!</small><br>
+        <b>5.</b> <b>Hěn gāoxìng rènshi nǐ!</b><br><small>Nice to meet you!</small><br><br>
+        <small>Tip: Edit <code>myProfile</code> at the top of <code>&lt;script&gt;</code> in this file to plug in your name and city.</small>
+      `;
+    }
+
+    function startQuiz(catFilter, reverseMode) {
+      const pool = catFilter ? phrases.filter(p => p.cat === catFilter) : phrases;
+      const item = pool[Math.floor(Math.random() * pool.length)];
+      activeQuiz = { item, reverse: reverseMode, catFilter };
+      const label = catFilter ? categoryNames[catFilter] : "All Categories";
+
+      if (reverseMode) {
+        return `<b>Reverse Quiz (${label}):</b><br>How do you say <b>"${item.meaning}"</b> in Pinyin? <br><small>(No tone marks needed • type <code>hint</code> or <code>stop</code>)</small>`;
+      }
+      return `<b>Quiz (${label}):</b><br>What does <b>${item.pinyin}</b> mean in English? <br><small>(Type <code>hint</code> for a clue or <code>stop</code> to exit)</small>`;
+    }
+
+    function getBotReply(userInput) {
+      const raw = userInput.toLowerCase().trim();
+      const norm = stripTones(userInput);
+
+      // 1. Active quiz handler
+      if (activeQuiz) {
+        if (norm === "stop" || norm === "exit" || norm === "quit") {
+          activeQuiz = null;
+          return `Quiz ended. Current score: <b>${quizScore}/${quizTotal}</b>.`;
+        }
+        if (norm === "hint") {
+          return `Hint: ${activeQuiz.item.tip}`;
+        }
+
+        const q = activeQuiz.item;
+        let isCorrect = false;
+
+        if (activeQuiz.reverse) {
+          const target = stripTones(q.pinyin).replace(/[.,?!()\/\-]/g, " ").replace(/\s+/g, " ").trim();
+          const guess = norm.replace(/[.,?!()\/\-]/g, " ").replace(/\s+/g, " ").trim();
+          isCorrect = guess.length >= 2 && (target.includes(guess) || guess.includes(target.split(" ")[0]) && q.keywords.some(k => stripTones(k) === guess));
+          if (!isCorrect && guess.length >= 2) {
+            isCorrect = target === guess || q.keywords.some(k => stripTones(k) === guess);
+          }
+        } else {
+          const targetMeaning = stripTones(q.meaning);
+          isCorrect = norm.length >= 2 && (
+            targetMeaning.includes(norm) ||
+            q.keywords.some(k => matchesKeyword(raw, norm, k))
+          );
+        }
+
+        quizTotal++;
+        if (isCorrect) quizScore++;
+
+        const verdict = isCorrect
+          ? `Spot on! 🎉 <b>${q.pinyin}</b> = <b>"${q.meaning}"</b>.`
+          : `Good try! <b>${q.pinyin}</b> = <b>"${q.meaning}"</b>.`;
+        const nextCmd = activeQuiz.reverse ? "quiz pinyin" : (activeQuiz.catFilter ? `quiz ${activeQuiz.catFilter}` : "quiz");
+        activeQuiz = null;
+
+        return `${verdict}<br><small>💡 ${q.tip}</small><br><br>Score: <b>${quizScore}/${quizTotal}</b> • Type <code>${nextCmd}</code> for another!`;
+      }
+
+      // 2. Score & Help
+      if (norm === "score") {
+        const pct = quizTotal ? Math.round((quizScore / quizTotal) * 100) : 0;
+        return `Your quiz score: <b>${quizScore} / ${quizTotal}</b> (${pct}%). Type <code>quiz</code> to keep going!`;
+      }
+      if (norm === "help" || norm === "commands") {
+        return `
+          <h4>Commands You Can Type</h4>
+          • <b>Pinyin Basics:</b> <code>pinyin</code>, <code>tones</code>, <code>initials</code>, <code>finals</code>, <code>rules</code>, <code>pairs</code>, or any sound (<code>zh</code>, <code>q</code>, <code>ü</code>, <code>ian</code>)<br>
+          • <b>Categories:</b> <code>myself</code>, <code>greetings</code>, <code>keywords</code>, <code>convo</code>, <code>questions</code>, <code>food</code>, <code>time</code>, <code>work</code>, <code>numbers</code>, <code>list</code><br>
+          • <b>Practice:</b> <code>quiz</code>, <code>quiz food</code>, <code>quiz work</code>, <code>quiz myself</code>, <code>quiz pinyin</code> (reverse!), <code>score</code><br>
+          • <b>Search:</b> Type any English or Pinyin word (tone marks optional!).
+        `;
+      }
+
+      // 3. Quiz triggers
+      if (norm === "quiz" || norm === "start quiz") return startQuiz(null, false);
+      if (norm === "quiz pinyin" || norm === "reverse quiz") return startQuiz(null, true);
+      if (norm.startsWith("quiz ")) {
+        const requested = norm.replace("quiz ", "").trim();
+        const cat = Object.keys(categoryNames).find(c => requested.startsWith(c) || categoryNames[c].toLowerCase().includes(requested));
+        if (cat) return startQuiz(cat, false);
+        return startQuiz(null, false);
+      }
+
+      // 4. Pinyin basics hub & cards
+      if (["pinyin", "all pinyin", "pinyin basics", "basics"].includes(norm)) return pinyinCards.overview();
+      if (norm.includes("tone")) return pinyinCards.tones();
+      if (norm.includes("initial") || norm.includes("consonant")) return pinyinCards.initials();
+      if (norm.includes("final") || norm.includes("vowel")) return pinyinCards.finals();
+      if (norm.includes("rule") || norm.includes("sandhi") || norm.includes("spelling")) return pinyinCards.rules();
+      if (norm.includes("pair") || norm.includes("tricky")) return pinyinCards.pairs();
+
+      // 5. About myself & direct category shortcuts
+      if (["myself", "about myself", "about me", "intro", "introduce"].includes(norm)) {
+        return buildMyIntro() + `<br>` + formatCategory("myself");
+      }
+      if (norm === "list" || norm === "all phrases" || norm === "categories") {
+        return Object.keys(categoryNames).map(formatCategory).join("<br>");
+      }
+      if (norm.startsWith("list ")) {
+        const req = norm.replace("list ", "").trim();
+        const cat = Object.keys(categoryNames).find(c => req.startsWith(c) || categoryNames[c].toLowerCase().includes(req));
+        if (cat) return formatCategory(cat);
+      }
+      if (categoryNames[norm]) return formatCategory(norm);
+
+      // 6. Individual Pinyin sound lookup ("pronounce x", "sound q", or typing "zh", "ü", "ian", "q")
+      const soundQuery = raw.replace(/^(pronounce|sound|letter|how to say)\s+/, "").trim();
+      if (soundGuide[soundQuery] && (raw !== soundQuery || soundQuery.length >= 2 || ["q", "x", "ü"].includes(soundQuery))) {
+        return soundGuide[soundQuery];
+      }
+
+      // 7. Keyword & Pinyin search (exact match boosted, up to 3 hits)
+      const exactHits = [];
+      const partialHits = [];
+
+      for (const item of phrases) {
+        const pNorm = stripTones(item.pinyin);
+        const mNorm = stripTones(item.meaning);
+        if (item.keywords.some(k => stripTones(k) === norm) || pNorm === norm || mNorm === norm) {
+          exactHits.push(item);
+        } else if (
+          item.keywords.some(k => matchesKeyword(raw, norm, k)) ||
+          (norm.length >= 3 && (pNorm.includes(norm) || mNorm.includes(norm)))
+        ) {
+          partialHits.push(item);
+        }
+      }
+
+      const hits = [...exactHits, ...partialHits].slice(0, 3);
+      if (hits.length > 0) {
+        return hits.map(item =>
+          `<b>${item.pinyin}</b> — ${item.meaning}<br><small>💡 ${item.tip} <i>(${categoryNames[item.cat]})</i></small>`
+        ).join("<br><br>");
+      }
+
+      // 8. Fallback
+      return `I don't have "<b>${escapeHtml(userInput)}</b>" yet! Try typing <code>pinyin</code>, <code>myself</code>, <code>rules</code>, <code>food</code>, <code>work</code>, <code>quiz</code>, or <code>help</code>.`;
+    }
+  </script>
+</body>
+</html>
